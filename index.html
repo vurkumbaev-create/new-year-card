@@ -2093,6 +2093,7 @@
     const stage3Config = {
       coverImage: "cover_family.jpg",
       openVideo: "book_open.mp4",
+      openFrameImage: "open_frame.jpg",
       closeVideo: "book_close.mp4",
       closeFrameImage: "close_frame.jpg",
       closingTitle: "С НОВЫМ\nГОДОМ!",
@@ -2111,6 +2112,7 @@
     };
 
     const openVideo = document.getElementById("openVideo");
+    const openStillOverlay = document.getElementById("openStillOverlay");
     const closeVideo = document.getElementById("closeVideo");
     const closeStillOverlay = document.getElementById("closeStillOverlay");
     const coverOverlay = document.getElementById("coverOverlay");
@@ -2140,6 +2142,7 @@
     let sparks = [];
 
     coverOverlay.src = stage3Config.coverImage;
+    if (openStillOverlay) openStillOverlay.src = stage3Config.openFrameImage;
     closeStillOverlay.src = stage3Config.closeFrameImage;
     openVideo.src = stage3Config.openVideo;
     openVideo.loop = false;
@@ -2176,6 +2179,14 @@
     wishSignature.textContent = stage3Config.wishSignature;
     closingTitle.textContent = stage3Config.closingTitle;
     closingSubtitle.textContent = stage3Config.closingSubtitle;
+
+    function showOpenFrame() {
+      if (openStillOverlay) openStillOverlay.classList.add("visible");
+    }
+
+    function hideOpenFrame() {
+      if (openStillOverlay) openStillOverlay.classList.remove("visible");
+    }
 
     function resizeFireworks() {
       if (!fwCanvas || !fwCtx) return;
@@ -2287,6 +2298,7 @@
       clearTimeout(closeTimer);
       stopFireworksLoop();
       finaleStarted = false;
+      hideOpenFrame();
       closingScreen.classList.remove("visible");
       closingScreen.setAttribute("aria-hidden", "true");
       closeStillOverlay.classList.remove("visible");
@@ -2300,7 +2312,9 @@
         coverOverlay.classList.add("hidden");
       } catch (err) {
         coverOverlay.classList.add("hidden");
+        showOpenFrame();
         showSpreadContent();
+        isOpening = false;
       }
     });
 
@@ -2309,10 +2323,12 @@
         openVideo.currentTime = Math.max(0, openVideo.duration - 0.02);
       }
       openVideo.pause();
+      showOpenFrame();
 
       clearTimeout(contentTimer);
       contentTimer = setTimeout(() => {
         showSpreadContent();
+        isOpening = false;
       }, stage3Config.contentDelayMs);
     });
 
@@ -2330,6 +2346,7 @@
       closingScreen.classList.add("visible");
       closingScreen.setAttribute("aria-hidden", "false");
       startFireworksLoop();
+      isClosing = false;
 
       if (!stage3Config.loopFinaleForever && stage3Config.nextStageUrl) {
         setTimeout(() => {
@@ -2349,6 +2366,7 @@
 
       clearTimeout(closeTimer);
       closeTimer = setTimeout(async () => {
+        hideOpenFrame();
         if (hasCloseVideo) {
           try {
             closeVideo.currentTime = 0;
